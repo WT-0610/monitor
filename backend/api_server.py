@@ -356,6 +356,11 @@ class ApiContext:
         stats = store.stats()
         hours = int(self.cfg.get("new_highlight_hours", 24) or 24)
         since = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time() - hours * 3600))
+        cutoff = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time() - 86400))
+        with store._connect() as conn:
+            recent_24h = dict(conn.execute(
+                "SELECT platform, COUNT(*) FROM posts WHERE saved_at >= ? GROUP BY platform", (cutoff,)
+            ).fetchall())
         recent = len(store.posts_since(since, limit=2000))
         cookie = (self.cfg.get("cookie") or "").strip()
         xmon = getattr(self, "xmon", None)
@@ -391,6 +396,7 @@ class ApiContext:
             "last_tick": m.last_tick,
             "rounds": {"weibo": m.last_round, "x": xmon.last_round if xmon else (0.0, 0)},
             "stats": stats,
+            "recent_24h": {key: recent_24h.get(key, 0) for key in ("weibo", "x")},
             "recent": {"hours": hours, "count": recent},
             "cookie_set": bool(cookie),
             "cookie_valid": ("SUB=" in cookie) or ("SUBP=" in cookie),
@@ -2242,7 +2248,7 @@ class Handler(BaseHTTPRequestHandler):
                 f"SELECT m.id, m.mblog_id, m.platform, m.kind, m.path, m.filename, m.size, "
                 f"m.status, mt.label AS tag, p.uid, p.screen_name, p.created_at, p.dir, p.text "
                 f"FROM media m {join} "
-                f"WHERE {clause} ORDER BY p.created_ts DESC, m.id "
+                f"WHERE {clause} ORDER BY p.saved_at DESC, p.created_ts DESC, m.id DESC "
                 f"LIMIT ? OFFSET ?", args + [page_size, offset]).fetchall()
 
         items = []

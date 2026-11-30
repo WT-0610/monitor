@@ -27,6 +27,7 @@ interface Props {
   tombs: number;
   busy: boolean;
   rounds?: Partial<Record<"weibo" | "x", [number, number]>>;
+  recent24h?: Record<"weibo" | "x", number>;
   running: Partial<Record<"weibo" | "x", boolean>>;
   onGoto: (p: PageKey) => void;
 
@@ -58,7 +59,7 @@ export function Overview({
   tombs,
   busy,
   onGoto,
-  rounds, running,
+  rounds, running, recent24h,
   onOpenTrash,
 }: Props) {
   const [shownPosts, setShownPosts] = useState(posts);
@@ -105,13 +106,14 @@ export function Overview({
       <section className="panel">
         <header className="panel-head"><h2>监控状态</h2></header>
         <table className="overview-table overview-status">
-          <thead><tr><th>平台</th><th>最近完成</th><th>本轮新增</th></tr></thead>
+          <thead><tr><th>平台</th><th>最近完成</th><th>本轮新增</th><th>24 小时内新增</th></tr></thead>
           <tbody>{(["weibo", "x"] as const).map((platform) => {
             const [time, count] = rounds?.[platform] ?? [0, 0];
             return <tr key={platform}>
               <th scope="row"><i className={running[platform] ? "overview-dot on" : "overview-dot"} />{platform === "weibo" ? "微博" : "X"}</th>
               <td>{time ? new Date(time * 1000).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }) : !rounds ? "—" : running[platform] ? "等待首轮完成" : running[platform] === false ? "未运行" : "—"}</td>
               <td>{time ? `${number(count)} 条` : "—"}</td>
+              <td>{recent24h ? `${number(recent24h[platform])} 条` : "—"}</td>
             </tr>;
           })}</tbody>
         </table>

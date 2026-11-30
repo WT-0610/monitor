@@ -50,6 +50,7 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
     res = await fetch(API_BASE + path, {
+      cache: "no-store",
       headers: init?.body ? { "Content-Type": "application/json" } : undefined,
       ...init,
     });

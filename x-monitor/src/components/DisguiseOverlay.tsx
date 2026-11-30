@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { API_BASE } from "../data/api";
 
 export function DisguiseOverlay({ onReveal }: { onReveal: () => void }) {
@@ -14,8 +14,29 @@ export function DisguiseOverlay({ onReveal }: { onReveal: () => void }) {
       setPassword(""); setError(""); onReveal();
     } catch (err) { setError(err instanceof Error ? err.message : "无法验证主密码"); }
   };
+  const dragStart = useRef<[number, number] | null>(null);
+  const windowApi = () => (window as Window & {
+    pywebview?: { api?: { drag_window?: () => Promise<void> } };
+  }).pywebview?.api;
+
   return <div className="disguise-screen">
-    <header className="disguise-bar"><strong>工作表</strong><span>未命名文档</span><button onClick={() => setAsking(true)} aria-label="返回应用">账户</button></header>
+    <header className="disguise-bar"
+      onPointerDown={(event) => {
+        dragStart.current = event.button === 0 && windowApi()?.drag_window &&
+          !(event.target as HTMLElement).closest("button")
+          ? [event.clientX, event.clientY] : null;
+      }}
+      onPointerMove={(event) => {
+        const start = dragStart.current;
+        if (!start || !(event.buttons & 1)) { dragStart.current = null; return; }
+        if (Math.hypot(event.clientX - start[0], event.clientY - start[1]) < 4) return;
+        dragStart.current = null;
+        void windowApi()?.drag_window?.().catch(console.error);
+      }}
+      onPointerUp={() => { dragStart.current = null; }}
+      onPointerLeave={() => { dragStart.current = null; }}
+      onPointerCancel={() => { dragStart.current = null; }}
+    ><strong>工作表</strong><span>未命名文档</span><button onClick={() => setAsking(true)} aria-label="返回应用">账户</button></header>
     <div className="disguise-tools"><span>文件</span><span>编辑</span><span>查看</span><span>插入</span><span>格式</span><span>数据</span></div>
     <div className="disguise-formula"><span>A1</span><span>fx</span><span /></div>
     <div className="disguise-sheet"><div className="disguise-corner" />{Array.from({ length: 16 }, (_, i) => <div className="disguise-col" key={`h${i}`}>{String.fromCharCode(65 + i)}</div>)}{Array.from({ length: 25 }, (_, row) => [<div className="disguise-rowhead" key={`r${row}`}>{row + 1}</div>, ...Array.from({ length: 16 }, (_, col) => <div className={`disguise-cell${row === 0 && col === 0 ? " selected" : ""}`} key={`${row}-${col}`} />)])}</div>

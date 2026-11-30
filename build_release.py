@@ -52,6 +52,13 @@ def main() -> None:
         args.extend(["--collect-all", "onnxruntime"])
     if os.name == "nt":
         args.extend(["--collect-all", "webview", "--add-data", "desktop_titlebar.js:.", "--icon", "installer/orange.ico"])
+    if os.name == "nt":
+        version = os.environ.get("GITHUB_REF_NAME", "") if os.environ.get("GITHUB_REF_TYPE") == "tag" else ""
+        if re.fullmatch(r"v\d+\.\d+\.\d+", version):
+            version_file = ROOT / "build" / "client-version.txt"
+            version_file.parent.mkdir(exist_ok=True)
+            version_file.write_text(version, encoding="ascii")
+            args.extend(["--add-data", f"{version_file}:."])
     args.append("desktop_launcher.py")
     subprocess.run(args, cwd=ROOT, check=True)
 

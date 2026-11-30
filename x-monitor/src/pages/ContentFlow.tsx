@@ -333,6 +333,13 @@ export function ContentFlow({
     [platform, who, kw, mediaKind, sort, desc, archiveFilters.start, archiveFilters.end, archiveFilters.kind],
   );
 
+  const wasActive = useRef(active);
+  useEffect(() => {
+    const returning = active && !wasActive.current;
+    wasActive.current = active;
+    if (returning && !selectMode) void fetchPage(1, true);
+  }, [active, selectMode, fetchPage]);
+
   const fetchRef = useRef(fetchPage);
   useEffect(() => {
     fetchRef.current = fetchPage;

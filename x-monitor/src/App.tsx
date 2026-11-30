@@ -281,6 +281,27 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [platform]);
 
+  useEffect(() => {
+    if (page !== "actions") return;
+    let active = true;
+    let timer: number | undefined;
+    const pollLogs = async () => {
+      try {
+        const next = await api.listLogs(200);
+        if (active) setLogs(next);
+      } catch {
+        // Keep the last successful snapshot while the service is busy.
+      } finally {
+        if (active) timer = window.setTimeout(pollLogs, 5000);
+      }
+    };
+    void pollLogs();
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [page]);
+
   // 后端自己在轮询，前端只需定期把状态拉回来（30 秒一次，别刷太勤）。
   // 流量也跟着刷：X 每轮抓取都在加字节，数字得动起来才像真的
   useEffect(() => {
@@ -520,6 +541,7 @@ export default function App() {
           {page === "overview" && (
             <Overview
               rounds={server?.rounds}
+              recent24h={server?.recent_24h}
               running={{ weibo: server?.weibo_running, x: server?.x_running }}
               accounts={accounts}
               posts={posts}
@@ -569,7 +591,7 @@ export default function App() {
             />
           )}
           {flowView === "list" && (
-            <QueryPage platform={platform} platformLabel={PLATFORM_LABEL} accounts={accounts}
+            <QueryPage active={page === "flow"} platform={platform} platformLabel={PLATFORM_LABEL} accounts={accounts}
               archiveFilters={archiveFilters} onArchiveFilters={setArchiveFilters}
               view={flowView} onViewChange={changeFlowView} />
           )}
@@ -644,6 +666,7 @@ export default function App() {
           )}
           {page === "actions" && (
             <RecordsPage
+              monitorStatus={{ weibo: { running: server?.weibo_running, completed: server?.rounds?.weibo?.[0] }, x: { running: server?.x_running, completed: server?.rounds?.x?.[0] } }}
               platformLabel={PLATFORM_LABEL}
               logs={logs}
               onToast={toast}

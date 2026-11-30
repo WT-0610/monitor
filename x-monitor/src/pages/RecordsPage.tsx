@@ -7,10 +7,11 @@ import type { LogLine } from "../data/types";
 interface Props {
   platformLabel: Record<Platform, string>;
   logs: LogLine[];
+  monitorStatus: Record<"weibo" | "x", { running?: boolean; completed?: number }>;
   onToast: (text: string) => void;
 }
 
-export function RecordsPage({ platformLabel, logs, onToast }: Props) {
+export function RecordsPage({ platformLabel, logs, monitorStatus, onToast }: Props) {
   const [tab, setTab] = useState<"actions" | "logs">(
     () => window.location.hash.startsWith("#logs") ? "logs" : "actions",
   );
@@ -25,7 +26,22 @@ export function RecordsPage({ platformLabel, logs, onToast }: Props) {
       </div>
       {active === "actions"
         ? <ActionsPage platform="all" platformLabel={platformLabel} onToast={onToast} />
-        : <LogsPage logs={logs} />}
+        : <>
+          <div className="panel log-monitor-status" aria-label="监控进度">
+            {(["weibo", "x"] as const).map((platform) => {
+              const { running, completed } = monitorStatus[platform];
+              const when = completed ? new Date(completed * 1000).toLocaleString("zh-CN", {
+                month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
+              }) : "";
+              return <span key={platform}>
+                <b>{platform === "weibo" ? "微博" : "X"}</b>
+                {" · "}{running === undefined ? "等待状态" : running ? "监控中" : "已停止"}
+                {" · "}{when ? `最近完成 ${when}` : "尚无完成记录"}
+              </span>;
+            })}
+          </div>
+          <LogsPage logs={logs} />
+        </>}
     </div>
   );
 }

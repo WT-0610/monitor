@@ -67,13 +67,38 @@ def open_window(url: str) -> None:
         shadow=False,
         background_color="#f5f5f6",
     )
-    window.expose(window.minimize, window.maximize, window.restore, window.destroy)
+    def maximize():
+        from System import Action
+        from System.Windows.Forms import FormWindowState, Screen
+
+        def apply():
+            form = window.native
+            form.MaximizedBounds = Screen.FromHandle(form.Handle).WorkingArea
+            form.WindowState = FormWindowState.Maximized
+
+        window.native.Invoke(Action(apply))
+
+    window.expose(window.minimize, maximize, window.restore, window.destroy)
     def drag_window():
         start_drag(window)
     window.expose(drag_window)
     window.events.shown += lambda: round_window(window)
     window.events.resized += lambda width, height: round_window(window)
     assets = Path(getattr(sys, "_MEIPASS", Path(__file__).parent))
+    version_file = assets / "client-version.txt"
+    if version_file.is_file():
+        from client_update import check_client_update, launch_client_update
+        current = version_file.read_text(encoding="ascii").strip()
+
+        def check_desktop_update():
+            update = check_client_update(current)
+            return {key: update[key] for key in ("tag", "size", "notes")} if update else None
+
+        def install_desktop_update(tag):
+            launch_client_update(current, tag)
+
+        window.expose(check_desktop_update, install_desktop_update)
+
     script = (assets / "desktop_titlebar.js").read_text(encoding="utf-8")
     window.events.loaded += lambda: window.evaluate_js(script)
     webview.start(gui="edgechromium")

@@ -67,7 +67,7 @@ function formatBytes(bytes: number): string {
   return `${(bytes / 1024 ** 3).toFixed(2)} GB`;
 }
 
-export function QueryPage({ platform, platformLabel, accounts, archiveFilters, onArchiveFilters, view, onViewChange }: Props) {
+export function QueryPage({ active = true, platform, platformLabel, accounts, archiveFilters, onArchiveFilters, view, onViewChange }: Props & { active?: boolean }) {
   const [uid, setUid] = useState(archiveFilters.uid);
   const [kw, setKw] = useState(archiveFilters.kw);
   const [start, setStart] = useState(archiveFilters.start);
@@ -119,8 +119,8 @@ export function QueryPage({ platform, platformLabel, accounts, archiveFilters, o
   }, [platform, uid, kw, start, end, media, kind, sort, desc]);
 
   useEffect(() => {
-    void search();
-  }, [search]);
+    if (active) void search();
+  }, [active, search]);
 
   const askDelete = async (post: Post) => {
     setQuotingId(`${post.platform}-${post.id}`);

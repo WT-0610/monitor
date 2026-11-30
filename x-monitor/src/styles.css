@@ -4655,7 +4655,7 @@ textarea {
 .records-tabs button.on { color: var(--text); border-bottom-color: var(--primary); font-weight: 650; }
 .records-scope { margin-left: auto; color: var(--muted); font-size: 12px; }
 .records-page > .page { padding: 0; min-height: 0; }
-.media-page > .toolbar { position: relative; z-index: 3; }
+.media-page > .toolbar { position: sticky; top: 0; z-index: 6; background: var(--surface); }
 .media-account-picker { position: relative; min-width: 0; }
 .media-account-picker > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 190px; max-width: 32vw; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; list-style: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .media-account-picker > summary::-webkit-details-marker { display: none; }
@@ -4906,3 +4906,54 @@ textarea {
 .overview-dot.on { background: #479064; }
 .overview-totals { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 12px 14px; }
 .overview-disk { display: block; width: calc(100% - 28px); height: 8px; margin: 12px 14px; accent-color: #66676c; }
+
+
+.overview-compact .overview-totals {
+  flex-direction: row;
+  align-items: center;
+  column-gap: 0;
+}
+.overview-totals > span { white-space: nowrap; padding: 0 16px; }
+.overview-totals > span:first-child { padding-left: 0; }
+.overview-totals > span + span { border-inline-start: 1px solid var(--border-soft); }
+
+.topbar .preview-window-buttons {
+  align-self: center;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 2px;
+  margin-left: 8px;
+  padding: 2px;
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+  background: var(--surface-2);
+}
+.topbar .preview-window-buttons button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 27px;
+  padding: 0;
+  border-radius: 6px;
+  font-size: 16px;
+  line-height: 1;
+}
+.topbar .preview-window-buttons button:hover { background: var(--surface-3); }
+.topbar .preview-window-buttons button:last-child:hover { background: #b72d25; color: #fff; }
+.topbar .preview-window-buttons button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.panel.log-monitor-status { flex-flow: row wrap; gap: 8px 24px; padding: 10px 14px; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+
+
+.cleanup-page .similar-actions {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+}
